@@ -1,0 +1,22 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": ["public/index.html", "public/css/app.css"],
+        "createdAt": "2026-12-08T14:00:00.000Z",
+        "reason": "User explicitly asked for a futuristic, animated redesign; neon glow on acid/cyan accents is the chosen direction"
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": ["public/index.html", "public/css/app.css"],
+        "createdAt": "2026-12-08T14:00:00.000Z",
+        "reason": "Only the LE BRIEF logo keeps an animated sheen (signature of the futuristic redesign); all other gradient text was removed"
+      }
+    ]
+  }
+}

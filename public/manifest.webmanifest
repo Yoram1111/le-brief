@@ -1,0 +1,10 @@
+{
+  "name": "Le Brief — L'essentiel du monde, chaque matin",
+  "short_name": "Le Brief",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4efe4",
+  "theme_color": "#16130f",
+  "lang": "fr",
+  "icons": [{ "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

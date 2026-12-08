@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Le Brief — L'essentiel du monde, chaque matin</title>
+  <meta name="description" content="Le Brief, journal numérique : la une du jour, le briefing de 7h, la géopolitique, l'IA, l'économie, les sciences et la météo, à partir de sources fiables et citées.">
+  <meta name="theme-color" content="#06080b">
+  <meta property="og:title" content="Le Brief — L'essentiel du monde, chaque matin">
+  <meta property="og:description" content="La une du jour et le briefing de 7h, à partir de sources fiables et citées.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300..900&family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap">
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/theme.js"></script>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><div class="bg-grid"></div><div class="bg-glow g1"></div><div class="bg-glow g2"></div><div class="bg-noise"></div></div>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <header class="site-head" id="top">
+    <div class="topbar wrap">
+      <div class="topbar-left">
+        <span id="today-date"></span>
+        <span class="sep" aria-hidden="true"></span>
+        <span class="clock" id="clock" aria-label="Heure de Paris">--:--:--</span>
+        <span class="sep" aria-hidden="true"></span>
+        <span id="edition-status" class="status"><span class="dot"></span><span>Chargement…</span></span>
+      </div>
+      <div class="topbar-right">
+        <a href="/meteo" class="weather-mini" id="weather-mini" data-link aria-label="Météo">—</a>
+        <button class="icon-btn" id="btn-search" aria-label="Rechercher" title="Rechercher (/)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+        <a class="icon-btn" href="/favoris" data-link aria-label="Mes favoris" title="Mes favoris"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg><span class="badge" id="fav-count" hidden></span></a>
+        <button class="icon-btn" id="btn-notify" aria-label="Activer les alertes" title="Alertes des événements majeurs"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></button>
+        <button class="icon-btn" id="btn-theme" aria-label="Basculer le mode sombre" title="Mode sombre"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+      </div>
+    </div>
+    <div class="masthead wrap">
+      <a href="/" data-link class="logo" aria-label="Le Brief, accueil"><span class="logo-text" data-text="LE BRIEF">LE BRIEF</span><span class="caret" aria-hidden="true"></span></a>
+      <p class="tagline">L'essentiel du monde, chaque matin</p>
+    </div>
+    <nav class="nav" aria-label="Rubriques">
+      <div class="wrap nav-inner" id="nav"></div>
+    </nav>
+    <div class="ticker" id="ticker" hidden>
+      <span class="ticker-label"><span class="live-dot"></span>En continu</span>
+      <div class="ticker-track"><div class="ticker-move" id="ticker-move"></div></div>
+      <button class="ticker-pause" id="ticker-pause" aria-label="Mettre le défilement en pause" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+    </div>
+  </header>
+
+  <div id="alert-bar"></div>
+  <main id="main" tabindex="-1"></main>
+
+  <footer class="site-foot">
+    <div class="wrap foot-grid">
+      <div>
+        <div class="logo logo-sm"><span class="logo-text" data-text="LE BRIEF">LE BRIEF</span></div>
+        <p class="muted">Un journal numérique qui hiérarchise l'actualité à partir de sources fiables, toutes citées et liées. Nouvelle édition chaque matin à 7h00, heure de Paris.</p>
+      </div>
+      <div class="nl-col">
+        <h2 class="foot-h">Le Briefing de 7h par e-mail</h2>
+        <form class="newsletter" id="newsletter-form" novalidate>
+          <label for="nl-email" class="sr">Adresse e-mail</label>
+          <input id="nl-email" name="email" type="email" autocomplete="email" placeholder="vous@exemple.fr" required>
+          <button type="submit" class="btn">S'inscrire</button>
+        </form>
+        <p class="form-msg" id="nl-msg" role="status"></p>
+      </div>
+      <div>
+        <h2 class="foot-h">Le journal</h2>
+        <ul class="foot-links">
+          <li><a href="/briefing" data-link>Le Briefing de 7h</a></li>
+          <li><a href="/archives" data-link>Éditions précédentes</a></li>
+          <li><a href="/meteo" data-link>Météo</a></li>
+          <li><a href="/methode" data-link>Méthode &amp; sources</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap foot-base muted" id="foot-sources"></div>
+  </footer>
+
+  <dialog class="search-dialog" id="search-dialog" aria-label="Recherche">
+    <form id="search-form" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <label for="search-input" class="sr">Rechercher dans toutes les actualités</label>
+      <input id="search-input" type="search" placeholder="Rechercher : BCE, Ukraine, OpenAI, budget…" autocomplete="off">
+      <kbd>Échap</kbd>
+    </form>
+    <div id="search-live" class="search-live"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

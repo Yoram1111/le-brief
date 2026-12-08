@@ -1,0 +1,8 @@
+node_modules
+data
+partage
+.env
+.git
+.claude
+.impeccable
+.DS_Store

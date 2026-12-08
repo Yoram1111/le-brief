@@ -1,0 +1,28 @@
+# Déploiement Render (Blueprint) : un service web Docker + un disque persistant pour la base et les images.
+services:
+  - type: web
+    name: le-brief
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    healthCheckPath: /api/meta
+    disk:
+      name: le-brief-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: DATA_DIR
+        value: /data
+      # Jeton demandé par le bouton « Actualiser » : généré par Render, visible dans l'onglet Environment.
+      - key: ADMIN_TOKEN
+        generateValue: true
+      # Adresse publique du site (liens de la newsletter), ex. https://le-brief.onrender.com
+      - key: PUBLIC_URL
+        sync: false
+      # Facultatif : rédaction IA (titres, analyses, synthèse). Sans clé, mode standard.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: GUARDIAN_API_KEY
+        sync: false
+      - key: SMTP_URL
+        sync: false
