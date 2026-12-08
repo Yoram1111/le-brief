@@ -1,0 +1,82 @@
+# Édition quotidienne publiée sur GitHub Pages (gratuit).
+# 5h et 6h UTC : l'une des deux tombe à 7h, heure de Paris, en hiver comme en été.
+# « Run workflow » dans l'onglet Actions sert de bouton « Actualiser ».
+name: Édition du jour
+
+on:
+  schedule:
+    - cron: '0 5 * * *'
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  edition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      GUARDIAN_API_KEY: ${{ secrets.GUARDIAN_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci --omit=dev
+
+      # La base est conservée d'un jour à l'autre : numéros d'édition, dédoublonnage des alertes.
+      - name: Restaurer la base
+        uses: actions/cache/restore@v4
+        with:
+          path: data
+          key: brief-data-${{ github.run_id }}
+          restore-keys: brief-data-
+
+      - name: Rédiger l'édition
+        # Une poussée de code ne régénère pas l'édition si celle du jour existe déjà.
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] && [ -f data/brief.db ]; then
+            echo "Mise à jour du site seulement."
+          else
+            npm run edition
+          fi
+
+      - name: Construire le site statique
+        run: |
+          node --disable-warning=ExperimentalWarning src/server.js > server.log 2>&1 &
+          SERVER=$!
+          for i in $(seq 1 60); do curl -sf http://localhost:3000/api/meta > /dev/null && break; sleep 2; done
+          npm run partage || { cat server.log; exit 1; }
+          kill $SERVER || true
+
+      - name: Sauvegarder la base
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data
+          key: brief-data-${{ github.run_id }}
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: partage
+
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -1,6 +1,5 @@
-// Version partageable sans serveur : fige l'édition du jour (articles, météo, images) dans le dossier partage/.
+// Version statique (GitHub Pages ou lien de partage) : fige l'édition du jour (articles, météo, images) dans partage/.
 // Le serveur doit tourner (npm start). Usage : npm run partage
-import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,25 +30,20 @@ fs.mkdirSync(path.join(out, 'css'), { recursive: true });
 fs.mkdirSync(path.join(out, 'js'), { recursive: true });
 fs.mkdirSync(path.join(out, 'icons'), { recursive: true });
 
-// Images : récupérées par le proxy du serveur, converties en JPEG 1280 px maximum.
+// Images : récupérées par le proxy du serveur (liste blanche d'hôtes), enregistrées telles quelles.
+const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' };
 const urls = [...new Set(Object.values(edition.stories).map((s) => s.image).filter(Boolean))];
 const images = {};
-const tmp = fs.mkdtempSync(path.join(root, 'data', 'snap-'));
 await pool(urls, 6, async (u) => {
-  const name = `img/${crypto.createHash('sha1').update(u).digest('hex').slice(0, 16)}.jpg`;
-  const dest = path.join(out, name);
-  if (fs.existsSync(dest)) { images[u] = name; return; }
   try {
     const r = await fetch(`${base}/img?u=${encodeURIComponent(u)}`);
-    if (!r.ok) return;
-    const src = path.join(tmp, path.basename(name, '.jpg'));
-    fs.writeFileSync(src, Buffer.from(await r.arrayBuffer()));
-    execFileSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '72', '-Z', '1280', src, '--out', dest], { stdio: 'ignore' });
-    fs.unlinkSync(src);
+    const ext = EXT[(r.headers.get('content-type') || '').split(';')[0].trim()];
+    if (!r.ok || !ext) return;
+    const name = `img/${crypto.createHash('sha1').update(u).digest('hex').slice(0, 16)}.${ext}`;
+    fs.writeFileSync(path.join(out, name), Buffer.from(await r.arrayBuffer()));
     images[u] = name;
   } catch { /* image ignorée : la carte affiche un visuel neutre */ }
 });
-fs.rmdirSync(tmp, { recursive: false });
 
 fs.writeFileSync(path.join(out, 'data.json'), JSON.stringify({ snapshotAt: new Date().toISOString(), meta, edition, weather, status, editions, images }));
 

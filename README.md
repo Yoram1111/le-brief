@@ -28,11 +28,18 @@ Node.js 22.13 ou plus récent est requis (base SQLite intégrée `node:sqlite`, 
 
 En cas de panne : une source indisponible est ignorée et signalée (page *Méthode & sources*) ; si moins de 30 % des sources répondent, l'édition précédente est conservée ; si l'IA échoue, l'édition bascule en mode standard ; la météo sert le dernier relevé connu.
 
+## Mise en ligne gratuite (GitHub Pages)
+
+Le workflow `.github/workflows/pages.yml` rédige l'édition chaque matin (5h et 6h UTC, soit 7h à Paris selon la saison), construit une version statique du journal (`npm run partage`) et la publie sur GitHub Pages. La base est conservée entre deux exécutions par le cache GitHub Actions. Pour actualiser à la main : onglet **Actions › Édition du jour › Run workflow**. Clé IA facultative : secret de dépôt `ANTHROPIC_API_KEY`.
+
+La version statique garde la une, le Briefing, les rubriques, la météo, la recherche (dans l'édition du jour), les favoris et le mode lecture ; la newsletter, les alertes push et le bouton « Actualiser » demandent le serveur (`Dockerfile`, `render.yaml`).
+
 ## Commandes
 
 - `npm start` : serveur + planification.
 - `npm run dev` : redémarrage automatique pendant le développement.
 - `npm run edition` : générer l'édition une fois et quitter (cron système, CI…).
+- `npm run partage` : construire la version statique dans `partage/` (serveur lancé).
 
 ## Coût de la rédaction IA
 
