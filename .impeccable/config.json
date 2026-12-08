@@ -1,7 +1,7 @@
 {
   "detector": {
     "ignoreRules": [],
-    "ignoreFiles": [],
+    "ignoreFiles": ["partage/**"],
     "ignoreValues": [
       {
         "rule": "dark-glow",
